@@ -1,0 +1,13 @@
+[Unit]
+Description=Daily Tailscale certificate renewal for homelab Caddy
+
+[Timer]
+# Shortly after boot (laptops sleep through the calendar slot) and once a day.
+OnBootSec=2min
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=30min
+Unit=homelab-tscert.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,34 @@
+# Recipes. SQLite, which is what upstream suggests for a small household.
+# The 1g limit is upstream's advice so Python does not sit on a large heap.
+name: homelab-mealie
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:latest
+    container_name: mealie
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 1g
+    environment:
+      ALLOW_SIGNUP: ${MEALIE_ALLOW_SIGNUP:-false}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Etc/UTC}
+      BASE_URL: ${MEALIE_BASE_URL:-https://${TAILNET_FQDN:?set TAILNET_FQDN in the root .env}:8445}
+    ports:
+      - "127.0.0.1:9925:9000"
+    volumes:
+      - ./state:/app/data
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    name: ${DOCKER_NETWORK:-homelab}
+    external: true

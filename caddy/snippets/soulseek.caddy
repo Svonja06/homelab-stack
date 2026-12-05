@@ -1,0 +1,13 @@
+# Opt-in Lidarr only. slskd stays on 127.0.0.1:5030.
+# Uncomment the import in the Caddyfile and the matching port
+# in caddy/docker-compose.yml.
+
+https://{$TAILNET_FQDN}:8466 {
+	import ts
+	reverse_proxy lidarr:8686
+}
+
+https://lidarr.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy lidarr:8686
+}

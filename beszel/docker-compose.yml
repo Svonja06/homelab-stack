@@ -1,0 +1,40 @@
+# Metrics hub. The host agent is a separate compose file so it can use the
+# host network without fighting this file's Docker network.
+name: homelab-beszel
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  beszel:
+    image: henrygd/beszel:latest
+    container_name: beszel
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      APP_URL: https://${TAILNET_FQDN:?set TAILNET_FQDN in the root .env}:8449
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./state/hub:/beszel_data
+    healthcheck:
+      test:
+        - CMD
+        - /beszel
+        - health
+        - --url
+        - http://localhost:8090
+      interval: 120s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    name: ${DOCKER_NETWORK:-homelab}
+    external: true

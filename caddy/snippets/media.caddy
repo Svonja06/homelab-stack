@@ -1,0 +1,52 @@
+# Opt-in. Uncomment the import in the Caddyfile and the matching ports
+# in caddy/docker-compose.yml. qBittorrent and FlareSolverr stay on localhost.
+
+https://{$TAILNET_FQDN}:8460 {
+	import ts
+	reverse_proxy prowlarr:9696
+}
+
+https://{$TAILNET_FQDN}:8461 {
+	import ts
+	reverse_proxy sonarr:8989
+}
+
+https://{$TAILNET_FQDN}:8462 {
+	import ts
+	reverse_proxy radarr:7878
+}
+
+https://{$TAILNET_FQDN}:8463 {
+	import ts
+	reverse_proxy bazarr:6767
+}
+
+https://{$TAILNET_FQDN}:8464 {
+	import ts
+	reverse_proxy seerr:5055
+}
+
+https://prowlarr.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy prowlarr:9696
+}
+
+https://sonarr.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy sonarr:8989
+}
+
+https://radarr.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy radarr:7878
+}
+
+https://bazarr.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy bazarr:6767
+}
+
+https://requests.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy seerr:5055
+}

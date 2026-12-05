@@ -1,0 +1,38 @@
+# Music player for files already on disk. The library mount is read-only.
+name: homelab-navidrome
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    restart: unless-stopped
+    logging: *logging
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      ND_MUSICFOLDER: /music
+      ND_DATAFOLDER: /data
+      ND_BASEURL: ""
+      ND_SCANSCHEDULE: 1h
+      ND_LOGLEVEL: info
+      ND_SESSIONTIMEOUT: 24h
+      ND_ENABLESHARING: "false"
+      ND_ENABLETRANSCODINGCONFIG: "false"
+      TZ: ${TZ:-Etc/UTC}
+    ports:
+      - "127.0.0.1:4533:4533"
+    volumes:
+      - ./state:/data
+      - ${MEDIA_ROOT:?set MEDIA_ROOT in the root .env}/library/music:/music:ro
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    name: ${DOCKER_NETWORK:-homelab}
+    external: true

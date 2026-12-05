@@ -1,0 +1,41 @@
+name: lint
+
+"on":
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install linters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck yamllint
+
+      - name: YAML
+        run: yamllint .
+
+      - name: Shell
+        run: shellcheck homelab.sh scripts/*.sh
+
+      - name: Help text
+        run: ./homelab.sh help >/dev/null
+
+      - name: Render and scrub
+        run: |
+          set -a
+          # shellcheck disable=SC1091
+          source ci/lint.env
+          set +a
+          ./scripts/render-templates.sh
+          ./scripts/check-scrub.sh
+
+      - name: Compose config
+        run: ./scripts/check-compose.sh
