@@ -1,0 +1,56 @@
+---
+# Links use the tailnet ports, which work from any device on the tailnet.
+# LAN names (https://vault.LAN_DOMAIN and the rest) are in README.md.
+- Core:
+    - Vaultwarden:
+        icon: mdi-shield-key
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8443
+        description: Password vault
+        siteMonitor: http://vaultwarden:80
+    - Immich:
+        icon: mdi-image-multiple
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8444
+        description: Photos, machine learning off
+        siteMonitor: http://immich-server:2283
+    - Mealie:
+        icon: mdi-silverware-fork-knife
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8445
+        description: Recipes
+        siteMonitor: http://mealie:9000
+    - Jellyfin:
+        icon: mdi-filmstrip
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8446
+        description: Media you already have
+        siteMonitor: http://jellyfin:8096
+    - Navidrome:
+        icon: mdi-music
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8447
+        description: Music you already have
+        siteMonitor: http://navidrome:4533
+
+- Housekeeping:
+    - AdGuard Home:
+        icon: mdi-dns
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8452
+        description: DNS
+        siteMonitor: http://adguard:3000
+    - Uptime Kuma:
+        icon: mdi-heart-pulse
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8448
+        description: HTTP checks
+        siteMonitor: http://uptime-kuma:3001
+    - Beszel:
+        icon: mdi-chart-box
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8449
+        description: Host metrics
+        siteMonitor: http://beszel:8090
+    - Dozzle:
+        icon: mdi-text-box-search
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8450
+        description: Container logs
+        siteMonitor: http://dozzle:8080
+    - ntfy:
+        icon: mdi-bell
+        href: https://{{HOMEPAGE_VAR_TAILNET_FQDN}}:8451
+        description: Notifications, deny-all until you add a user
+        siteMonitor: http://ntfy:80

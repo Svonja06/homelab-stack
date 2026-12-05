@@ -1,0 +1,33 @@
+# Dashboard. It does not mount the Docker socket.
+# HOMEPAGE_ALLOWED_HOSTS is the tailnet name and the LAN name, no spaces.
+name: homelab-homepage
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      HOMEPAGE_ALLOWED_HOSTS: ${TAILNET_FQDN:?set TAILNET_FQDN in the root .env},home.${LAN_DOMAIN:?set LAN_DOMAIN in the root .env}
+      HOMEPAGE_VAR_TAILNET_FQDN: ${TAILNET_FQDN}
+      HOMEPAGE_VAR_LAN_DOMAIN: ${LAN_DOMAIN}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./config:/app/config
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    name: ${DOCKER_NETWORK:-homelab}
+    external: true

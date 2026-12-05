@@ -1,0 +1,33 @@
+# DNS for the LAN address and the Tailscale address.
+# The setup wizard listens on 127.0.0.1:3080 until you finish it.
+# Inside the container AdGuard binds 0.0.0.0; Docker publishes only the two host IPs.
+name: homelab-adguard
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  adguard:
+    image: adguard/adguardhome:latest
+    container_name: adguard
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "${LAN_IP:?set LAN_IP in the root .env}:53:53/tcp"
+      - "${LAN_IP}:53:53/udp"
+      - "${TS_IP:?set TS_IP in the root .env}:53:53/tcp"
+      - "${TS_IP}:53:53/udp"
+      - "127.0.0.1:3080:3000"
+    volumes:
+      - ./state/work:/opt/adguardhome/work
+      - ./state/conf:/opt/adguardhome/conf
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    name: ${DOCKER_NETWORK:-homelab}
+    external: true

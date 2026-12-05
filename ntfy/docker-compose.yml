@@ -1,0 +1,34 @@
+# Push notification server. Default access is deny-all until you add a user.
+# homelab.sh renders server.yml from the template before start.
+# Nothing in this repository publishes messages.
+name: homelab-ntfy
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: ntfy
+    restart: unless-stopped
+    logging: *logging
+    command:
+      - serve
+      - --config
+      - /etc/ntfy/server.yml
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - ./server.yml:/etc/ntfy/server.yml:ro
+      - ./state/cache:/var/cache/ntfy
+      - ./state/data:/var/lib/ntfy
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    name: ${DOCKER_NETWORK:-homelab}
+    external: true

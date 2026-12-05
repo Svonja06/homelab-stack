@@ -1,0 +1,137 @@
+# Tailnet sites use the certificate from `tailscale cert`.
+# LAN sites use Caddy's internal CA. Keep the port list aligned with README.md.
+{
+	admin 127.0.0.1:2019
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+	}
+}
+
+(ts) {
+	tls /certs/tailscale.crt /certs/tailscale.key
+}
+
+(lan) {
+	tls internal
+}
+
+https://{$TAILNET_FQDN} {
+	import ts
+	reverse_proxy homepage:3000
+}
+
+https://{$TAILNET_FQDN}:8443 {
+	import ts
+	reverse_proxy vaultwarden:80 {
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+https://{$TAILNET_FQDN}:8444 {
+	import ts
+	reverse_proxy immich-server:2283
+}
+
+https://{$TAILNET_FQDN}:8445 {
+	import ts
+	reverse_proxy mealie:9000
+}
+
+https://{$TAILNET_FQDN}:8446 {
+	import ts
+	reverse_proxy jellyfin:8096
+}
+
+https://{$TAILNET_FQDN}:8447 {
+	import ts
+	reverse_proxy navidrome:4533
+}
+
+https://{$TAILNET_FQDN}:8448 {
+	import ts
+	reverse_proxy uptime-kuma:3001
+}
+
+https://{$TAILNET_FQDN}:8449 {
+	import ts
+	reverse_proxy beszel:8090
+}
+
+https://{$TAILNET_FQDN}:8450 {
+	import ts
+	reverse_proxy dozzle:8080
+}
+
+https://{$TAILNET_FQDN}:8451 {
+	import ts
+	reverse_proxy ntfy:80
+}
+
+https://{$TAILNET_FQDN}:8452 {
+	import ts
+	reverse_proxy adguard:3000
+}
+
+https://home.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy homepage:3000
+}
+
+https://vault.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy vaultwarden:80 {
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+https://photos.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy immich-server:2283
+}
+
+https://recipes.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy mealie:9000
+}
+
+https://jellyfin.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy jellyfin:8096
+}
+
+https://music.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy navidrome:4533
+}
+
+https://status.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy uptime-kuma:3001
+}
+
+https://metrics.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy beszel:8090
+}
+
+https://logs.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy dozzle:8080
+}
+
+https://ntfy.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy ntfy:80
+}
+
+https://dns.{$LAN_DOMAIN} {
+	import lan
+	reverse_proxy adguard:3000
+}
+
+# Optional profiles stay off this file until you uncomment an import
+# and publish the matching host ports in caddy/docker-compose.yml.
+# The download client and slskd are intentionally absent: leave them on localhost.
+# import /etc/caddy/snippets/media.caddy
+# import /etc/caddy/snippets/soulseek.caddy

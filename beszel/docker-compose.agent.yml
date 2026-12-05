@@ -1,0 +1,35 @@
+# Host metrics agent. homelab.sh starts this only when both secrets are set.
+# Host network is required for interface counters. The Docker socket is read-only
+# and is still root-equivalent for anything that can read container environments.
+name: homelab-beszel-agent
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  beszel-agent:
+    image: henrygd/beszel-agent:latest
+    container_name: beszel-agent
+    restart: unless-stopped
+    logging: *logging
+    network_mode: host
+    environment:
+      LISTEN: "45876"
+      KEY: ${BESZEL_AGENT_KEY:?set BESZEL_AGENT_KEY in beszel/.env}
+      TOKEN: ${BESZEL_AGENT_TOKEN:?set BESZEL_AGENT_TOKEN in beszel/.env}
+      HUB_URL: http://127.0.0.1:8090
+    volumes:
+      - ./state/agent:/var/lib/beszel-agent
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test:
+        - CMD
+        - /agent
+        - health
+      interval: 120s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

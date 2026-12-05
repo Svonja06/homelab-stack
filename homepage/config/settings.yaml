@@ -1,0 +1,9 @@
+---
+title: Homelab
+description: Services on this machine
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+target: _blank
+useEqualHeights: true

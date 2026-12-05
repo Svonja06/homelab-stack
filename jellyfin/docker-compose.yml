@@ -1,0 +1,36 @@
+# Media player for files already on disk. LAN port 8096 is published so TVs
+# can open the server directly. Everything else reaches Jellyfin through Caddy.
+# No GPU device is mounted; transcoding is on the CPU.
+name: homelab-jellyfin
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    logging: *logging
+    user: "${PUID:-1000}:${PGID:-1000}"
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+    ports:
+      - "127.0.0.1:8096:8096"
+      - "${LAN_IP:?set LAN_IP in the root .env}:8096:8096"
+    volumes:
+      - ./state/config:/config
+      - ./state/cache:/cache
+      - ${MEDIA_ROOT:?set MEDIA_ROOT in the root .env}/library/movies:/media/movies:ro
+      - ${MEDIA_ROOT}/library/tv:/media/tv:ro
+      - ${MEDIA_ROOT}/library/music:/media/music:ro
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    name: ${DOCKER_NETWORK:-homelab}
+    external: true

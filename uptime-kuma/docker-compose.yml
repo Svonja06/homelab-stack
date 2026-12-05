@@ -1,0 +1,26 @@
+# HTTP uptime checks. Monitors are created in the UI; none are shipped here.
+name: homelab-uptime-kuma
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    container_name: uptime-kuma
+    restart: unless-stopped
+    logging: *logging
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - ./state:/app/data
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    name: ${DOCKER_NETWORK:-homelab}
+    external: true

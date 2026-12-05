@@ -1,0 +1,53 @@
+# Caddy is the only HTTP front door. It publishes on the Tailscale address
+# and the LAN address, not on every interface.
+name: homelab-caddy
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      TAILNET_FQDN: ${TAILNET_FQDN:?set TAILNET_FQDN in the root .env}
+      LAN_DOMAIN: ${LAN_DOMAIN:?set LAN_DOMAIN in the root .env}
+    ports:
+      - "${TS_IP:?set TS_IP in the root .env}:443:443"
+      - "${TS_IP}:8443:8443"
+      - "${TS_IP}:8444:8444"
+      - "${TS_IP}:8445:8445"
+      - "${TS_IP}:8446:8446"
+      - "${TS_IP}:8447:8447"
+      - "${TS_IP}:8448:8448"
+      - "${TS_IP}:8449:8449"
+      - "${TS_IP}:8450:8450"
+      - "${TS_IP}:8451:8451"
+      - "${TS_IP}:8452:8452"
+      - "${LAN_IP:?set LAN_IP in the root .env}:443:443"
+      # Uncomment if you import caddy/snippets/media.caddy:
+      # - "${TS_IP}:8460:8460"
+      # - "${TS_IP}:8461:8461"
+      # - "${TS_IP}:8462:8462"
+      # - "${TS_IP}:8463:8463"
+      # - "${TS_IP}:8464:8464"
+      # Uncomment if you import caddy/snippets/soulseek.caddy:
+      # - "${TS_IP}:8466:8466"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./snippets:/etc/caddy/snippets:ro
+      - ./certs:/certs:ro
+      - ./state/data:/data
+      - ./state/config:/config
+    networks:
+      - homelab
+
+networks:
+  homelab:
+    name: ${DOCKER_NETWORK:-homelab}
+    external: true

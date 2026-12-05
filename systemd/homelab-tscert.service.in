@@ -1,0 +1,13 @@
+[Unit]
+Description=Renew the Tailscale certificate used by homelab Caddy
+Wants=network-online.target
+After=network-online.target tailscaled.service docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=@REPO_ROOT@
+ExecStart=@REPO_ROOT@/scripts/tailscale-cert-renew.sh
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

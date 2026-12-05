@@ -1,0 +1,32 @@
+# Secrets and local overrides. Examples are tracked on purpose.
+.env
+**/.env
+!.env.example
+!**/.env.example
+
+# Runtime state for every stack.
+state/
+**/state/
+media-library/
+
+# Tailscale certs, Caddy's generated CA export, and any key material.
+caddy/certs/*
+!caddy/certs/.gitkeep
+caddy/root.crt
+*.pem
+*.key
+*.crt
+
+# Rendered from ntfy/server.yml.template.
+ntfy/server.yml
+
+# Soularr's real config (copied from config.ini.example on first start).
+soulseek/state/
+
+# Homepage writes a log directory next to the tracked config.
+homepage/config/logs/
+
+SECRETS.md
+tokens.json
+*.log
+.DS_Store

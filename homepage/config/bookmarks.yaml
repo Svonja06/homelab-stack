@@ -1,0 +1,12 @@
+---
+- Project:
+    - Docs:
+        - Homepage:
+            abbr: HP
+            href: https://gethomepage.dev
+        - Caddy:
+            abbr: C
+            href: https://caddyserver.com/docs/
+        - Tailscale:
+            abbr: TS
+            href: https://tailscale.com/kb/1153/enabling-https
