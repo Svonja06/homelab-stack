@@ -17,7 +17,7 @@ The service list matches a stack that is running on one Linux machine: Caddy, Ho
 | Core apps, Caddy, the cert timer | Running on the author's machine. This tree is the scrubbed, linted rewrite. |
 | Immich machine learning | Left out, on purpose, same as that machine. Smart search and faces stay off. |
 | Media automation and Soulseek | Optional, off by default. No indexers, accounts, or VPN provider. |
-| Backups | Not built. |
+| Backups | The job is [homelab-backup](https://github.com/Svonja06/homelab-backup), a separate repository. [docs/restore.md](docs/restore.md) is the rebuild runbook. It is written and has not been exercised end-to-end on a real rebuild. |
 | Moving libraries onto a large disk | Change `MEDIA_ROOT` and move the directory. There is no migration script. |
 | ntfy publishers | The server is here. Nothing in this repo sends it a message. |
 
@@ -207,6 +207,10 @@ docker compose --env-file .env --env-file immich/.env -f immich/docker-compose.y
 
 HTTP/3 is off, so Caddy does not need UDP 443.
 
+## Restore
+
+A fresh or replaced host, and putting Vaultwarden, Immich, and Mealie back from a [homelab-backup](https://github.com/Svonja06/homelab-backup) snapshot, is [docs/restore.md](docs/restore.md). The restic commands and the drill stay in that repository's [restore-drill.md](https://github.com/Svonja06/homelab-backup/blob/main/docs/restore-drill.md). The runbook is written. It has not been exercised end-to-end on a real rebuild.
+
 ## Optional profiles
 
 The default `./homelab.sh up` does not start these. They exist because the same machine runs them, and they are not part of the default profile.
@@ -267,7 +271,7 @@ If you open an issue, leave out `.env`, certificates, and logs. Those files pick
 
 These are gaps, including on the machine this was generalized from:
 
-- Backups of Vaultwarden, the Immich database and its upload metadata, Mealie, and Caddy's data directory. The LAN CA lives in Caddy's data directory. Media libraries should stay out of the default backup set because of their size.
+- Backups of Vaultwarden, Immich, and Mealie live in [homelab-backup](https://github.com/Svonja06/homelab-backup), a separate repository. [docs/restore.md](docs/restore.md) is the runbook for a fresh host. It is written and has not been exercised end-to-end on a real rebuild. The default profile leaves out media libraries, `.env` files, TLS certificates, and the Immich machine-learning container. The LAN CA still lives in Caddy's data directory.
 - A scripted move from `media-library/` onto a larger disk. Today that is stop, move the directory, set `MEDIA_ROOT`, start.
 - A publisher that sends host alerts to ntfy. The server is deployed. Nothing in this repo calls it.
 - The Immich machine-learning container, for hosts that have the RAM. The upstream compose file is the source for that service.
@@ -284,6 +288,7 @@ scripts/install-systemd.sh          install the timer
 scripts/render-templates.sh         write ntfy/server.yml
 scripts/check-scrub.sh              address and key check
 scripts/check-compose.sh            docker compose config
+docs/restore.md                     rebuild from a homelab-backup snapshot
 caddy/                              Caddyfile, snippets, cert directory
 <service>/docker-compose.yml        one project per directory
 <service>/.env.example              secrets named and empty
