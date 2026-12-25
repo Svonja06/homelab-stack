@@ -80,6 +80,17 @@ while IFS= read -r hit; do
   report "private key or auth key: $hit"
 done < <(grep_tree 'BEGIN (RSA |OPENSSH |EC |PRIVATE KEY)|tskey-[A-Za-z0-9]')
 
+while IFS= read -r hit; do
+  [[ -n "$hit" ]] || continue
+  report "token or key signature: $hit"
+done < <(grep_tree 'gh[pous]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|[$]argon2')
+
+ipv6_pat="$(printf '%s:%s:%s:[0-9A-Fa-f]|[Ff][CcDd][0-9A-Fa-f]{2}:' fd7a 115c a1e0)"
+while IFS= read -r hit; do
+  [[ -n "$hit" ]] || continue
+  report "Tailscale or ULA IPv6: $hit"
+done < <(grep_tree "$ipv6_pat")
+
 if [[ "$fail" -ne 0 ]]; then
   exit 1
 fi

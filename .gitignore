@@ -30,3 +30,5 @@ SECRETS.md
 tokens.json
 *.log
 .DS_Store
+__pycache__/
+*.pyc

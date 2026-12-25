@@ -8,9 +8,11 @@ Caddy is the HTTP front door. On the tailnet it uses a real Tailscale certificat
 
 This repository was prepared with Grok Build as a publishable form of a homelab that is already running. It does not call the Grok API.
 
+CI checks YAML, shellcheck, a scrub for addresses and keys, Compose security and privacy lint (`scripts/lint-compose.py`), unit tests, and `docker compose config`.
+
 ## What is actually true
 
-The service list matches a stack that is running on one Linux machine: Caddy, Homepage, Vaultwarden, Immich without its machine-learning container, Mealie, Jellyfin, Navidrome, AdGuard Home, Uptime Kuma, Beszel, Dozzle, and ntfy. The files in this repository are a cleaned rewrite of that layout. Names, addresses, and secrets are placeholders. CI checks YAML, shellcheck, a scrub for addresses and keys, and `docker compose config`. CI does not start the containers, and this tree has not been booted as a second copy of that machine. The first `./homelab.sh up` on your host is the integration test.
+The service list matches a stack that is running on one Linux machine: Caddy, Homepage, Vaultwarden, Immich without its machine-learning container, Mealie, Jellyfin, Navidrome, AdGuard Home, Uptime Kuma, Beszel, Dozzle, and ntfy. The files in this repository are a cleaned rewrite of that layout. Names, addresses, and secrets are placeholders. CI checks YAML, shellcheck, a scrub for addresses and keys, Compose lint, unit tests, and `docker compose config`. CI does not start the containers, and this tree has not been booted as a second copy of that machine. The first `./homelab.sh up` on your host is the integration test.
 
 | Piece | Where it stands |
 | --- | --- |
@@ -258,7 +260,8 @@ Lidarr's music folder inside the container is `/data/library/music`. Soularr loo
 
 - Do not publish these ports on a router. Remote access is Tailscale. Use Tailscale ACLs so only your own devices can reach this node.
 - App ports bind to localhost. Caddy binds to the LAN and Tailscale addresses. Jellyfin's extra LAN port is the exception for TVs.
-- `.env` files, `caddy/certs/`, `state/`, and `ntfy/server.yml` are gitignored. `./homelab.sh` creates env files as mode 600. CI runs `scripts/check-scrub.sh`, which rejects private addresses, hardware addresses, mail addresses, and tailnet names other than `example.ts.net`. It is a pattern check. Before you publish a fork, also search for your own hostnames.
+- `.env` files, `caddy/certs/`, `state/`, and `ntfy/server.yml` are gitignored. `./homelab.sh` creates env files as mode 600. CI runs `scripts/check-scrub.sh`, which rejects private addresses, hardware addresses, mail addresses, token signatures, Tailscale or ULA IPv6, and tailnet names other than `example.ts.net`. It is a pattern check. Before you publish a fork, also search for your own hostnames.
+- `scripts/lint-compose.py` scans every `*/docker-compose*.yml` (or paths you pass) for hardcoded secrets in `environment:`, token or key signatures, private or tailnet identifiers, host ports that are not bound to `127.0.0.1`, `${LAN_IP...}`, or `${TS_IP...}`, `privileged: true`, unexpected `network_mode: host`, and services without a `restart:` policy. The Beszel agent is the only host-network allowlist entry, because it needs interface counters. `python3 -m unittest discover -s tests -v` covers the linter.
 - Vaultwarden keeps signup and invitations off. Leave `VW_ADMIN_TOKEN` empty unless you want `/admin`. Generate an Argon2 hash with `docker exec vaultwarden vaultwarden hash` rather than a raw password. In a Compose env file, escape each `$` as `$$`.
 - Dozzle and the Beszel agent mount the Docker socket read-only. A read-only socket can still reveal environment variables from other containers. Homepage does not mount the socket.
 - The Beszel agent uses host networking so it can see interface counters. It stays off until both secrets are set.
@@ -287,7 +290,9 @@ scripts/tailscale-cert-renew.sh     fetch the Tailscale certificate
 scripts/install-systemd.sh          install the timer
 scripts/render-templates.sh         write ntfy/server.yml
 scripts/check-scrub.sh              address and key check
+scripts/lint-compose.py             compose security and privacy lint
 scripts/check-compose.sh            docker compose config
+tests/test_lint_compose.py          compose lint unit tests
 docs/restore.md                     rebuild from a homelab-backup snapshot
 caddy/                              Caddyfile, snippets, cert directory
 <service>/docker-compose.yml        one project per directory
